@@ -6,7 +6,7 @@ void random_matrix(T *matrix, int rows, int cols)
 {
     for (int i = 0; i < rows * cols; i++)
     {
-        matrix[i] = static_cast<T>(rand()) / (RAND_MAX * 0.1);
+        matrix[i] = static_cast<T>(rand()) / (RAND_MAX );
     }
 }
 
@@ -40,7 +40,7 @@ int main()
     float a[100], b[100], c[100];
     random_matrix(a, 10, 10);
     random_matrix(b, 10, 10);
-    matmul_gpu(a, b, c, 10, 10, 11);
+    matmul_gpu(a, b, c, 10, 10, 10);
     print_matrix(a, 10, 10, 11);
     print_matrix(b, 10, 10, 11);
     print_matrix(c, 10, 10, 11);

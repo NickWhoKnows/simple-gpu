@@ -3,6 +3,16 @@
 #include <iostream>
 
 
+void print_buffer(float* buffer, int size)
+{
+    std::cout << "Buffer contents: ";
+    for (int i = 0; i < size; i++)
+    {
+        std::cout << buffer[i] << " ";
+    }
+    std::cout << std::endl;
+}
+
 template <typename T>
 void matmul_gpu(
     T* A,
@@ -25,10 +35,19 @@ void matmul_gpu(
     {
         function = [library newFunctionWithName:@"matrix_multiply_i32"];
     }
+
+    if (!function)
+    {
+        std::cout << "Function not found\n";
+        return;
+    }
+
     id<MTLComputePipelineState> pipeline =  [device newComputePipelineStateWithFunction:function error:nil];
-    id<MTLBuffer> bufferA =                 [device newBufferWithBytes:A length:M*K*sizeof(float) options:MTLResourceStorageModeShared];
-    id<MTLBuffer> bufferB =                 [device newBufferWithBytes:B length:K*N*sizeof(float) options:MTLResourceStorageModeShared];
-    id<MTLBuffer> bufferC =                 [device newBufferWithLength:M*N*sizeof(float)  options:MTLResourceStorageModeShared];
+    id<MTLBuffer> bufferA =                 [device newBufferWithBytes:A length:M*K*sizeof(T) options:MTLResourceStorageModeShared];
+    id<MTLBuffer> bufferB =                 [device newBufferWithBytes:B length:K*N*sizeof(T) options:MTLResourceStorageModeShared];
+    id<MTLBuffer> bufferC =                 [device newBufferWithLength:M*N*sizeof(T)  options:MTLResourceStorageModeShared];
+
+    print_buffer((float*)bufferA.contents, M*K);
     
     id<MTLBuffer> bufferM =                 [device newBufferWithBytes:&M length:sizeof(uint) options:0];
     id<MTLBuffer> bufferN =                 [device newBufferWithBytes:&N length:sizeof(uint) options:0];
@@ -56,7 +75,7 @@ void matmul_gpu(
     memcpy(
         C,
         bufferC.contents,
-        M*N*sizeof(float)
+        M*N*sizeof(T)
     );
 }
 
